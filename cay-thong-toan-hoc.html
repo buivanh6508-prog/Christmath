@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cây thông toán học</title>
+<meta name="claude:search" content="Cây thông Noel 3D ghép từ công thức toán, có đèn lấp lánh và tuyết rơi. Kéo để xoay cây, chạm vào công thức để xem tên của nó.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#081a2b}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#m{position:fixed;left:12px;right:12px;bottom:calc(36px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:14px 18px;background:rgba(16,52,66,.96);color:#e8f4ee;border:1px solid #d9b65c;box-shadow:0 8px 30px rgba(0,0,0,.5);border-radius:12px;font:16px/1.5 Georgia,serif;text-align:center}
+#m[hidden]{display:none}#m h2{margin:0 0 4px;font-size:22px}#m p{margin:8px 0}#m h2{color:#ffd866}#m b{color:#a6e3a1}#m button{font:inherit;padding:4px 18px;background:none;color:#ffd866;border:1px solid #d9b65c;border-radius:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Cây thông 3D làm từ công thức toán"></canvas>
+<button id="nhac" style="position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0px));right:8px;background:#10343f;color:#ffd866;border:1px solid #d9b65c;border-radius:20px;padding:6px 12px;font:15px Georgia,serif;cursor:pointer">♪ Bật nhạc</button>
+<div id="m" hidden aria-live="polite"><h2></h2><b></b><p></p><button>Đóng</button></div>
+<script>
+const F=`1+1=2|Phép cộng|Phép tính đầu tiên ai cũng học.
+a+b=b+a|Giao hoán|Đổi chỗ số hạng, tổng không đổi.
+a×b=b×a|Giao hoán của phép nhân|Đổi chỗ thừa số, tích không đổi.
+a×0=0|Nhân với 0|Số nào nhân 0 cũng bằng 0.
+a(b+c)=ab+ac|Phân phối|Nhân một số với một tổng.
+P=2(a+b)|Chu vi chữ nhật|a, b là chiều dài và chiều rộng.
+S=a²|Diện tích hình vuông|a là cạnh.
+S=ab|Diện tích chữ nhật|Dài nhân rộng.
+S=ah/2|Diện tích tam giác|a là đáy, h là chiều cao.
+S=(a+b)h/2|Diện tích hình thang|a, b là hai đáy.
+S=ah|Diện tích hình bình hành|Đáy nhân chiều cao.
+S=d₁d₂/2|Diện tích hình thoi|d₁, d₂ là hai đường chéo.
+V=a³|Thể tích lập phương|a là cạnh.
+s=vt|Quãng đường|Vận tốc nhân thời gian.
+C=2πr|Chu vi hình tròn|r là bán kính.
+S=πr²|Diện tích hình tròn|π xấp xỉ 3,14.
+V=abc|Thể tích hộp chữ nhật|Ba kích thước nhân nhau.
+a/b=c/d⇒ad=bc|Tỉ lệ thức|Nhân chéo, với b, d khác 0.
+aᵐaⁿ=aᵐ⁺ⁿ|Lũy thừa|Cùng cơ số thì cộng số mũ.
+(a+b)²=a²+2ab+b²|Bình phương một tổng|Hằng đẳng thức đáng nhớ.
+(a−b)²=a²−2ab+b²|Bình phương một hiệu|Hằng đẳng thức đáng nhớ.
+a²−b²=(a−b)(a+b)|Hiệu hai bình phương|19×21 = 400−1 = 399.
+a³+b³=(a+b)(a²−ab+b²)|Tổng hai lập phương|Hằng đẳng thức lớp 8.
+(a+b)³=a³+3a²b+3ab²+b³|Lập phương một tổng|Hằng đẳng thức lớp 8.
+a³−b³=(a−b)(a²+ab+b²)|Hiệu hai lập phương|Hằng đẳng thức lớp 8.
+√(a²)=|a||Căn bậc hai|Kết quả luôn không âm.
+h²=b′c′|Hệ thức lượng|Đường cao ứng với cạnh huyền tam giác vuông.
+a²+b²=c²|Định lý Pythagore|Tam giác vuông, c là cạnh huyền.
+y=ax+b|Hàm số bậc nhất|Đồ thị là đường thẳng, a là hệ số góc.
+V=πr²h|Thể tích hình trụ|Đáy tròn nhân chiều cao.
+V=πr²h/3|Thể tích hình nón|Bằng một phần ba hình trụ.
+V=4πr³/3|Thể tích hình cầu|r là bán kính.
+Δ=b²−4ac|Biệt thức|Cho biết số nghiệm của phương trình bậc hai.
+x=(−b±√Δ)/2a|Nghiệm bậc hai|Với a khác 0, Δ không âm.
+x₁+x₂=−b/a|Định lý Viète|Tổng hai nghiệm; tích là c/a.
+a+b≥2√(ab)|Bất đẳng thức Cauchy|Với a, b không âm.
+sin²x+cos²x=1|Lượng giác cơ bản|Đúng với mọi góc x.
+tan x=sin x/cos x|Tang|Khi cos x khác 0.
+a/sin A=2R|Định lý sin|R là bán kính đường tròn ngoại tiếp.
+c²=a²+b²−2ab cos C|Định lý cosin|Mở rộng Pythagore.
+sin 2x=2 sin x cos x|Nhân đôi|Suy ra từ công thức cộng.
+cos 2x=cos²x−sin²x|Cos góc nhân đôi|Còn bằng 2cos²x − 1.
+sin(a+b)=sin a cos b+cos a sin b|Công thức cộng|Sin của tổng hai góc.
+d=|ax₀+by₀+c|/√(a²+b²)|Khoảng cách điểm đến đường thẳng|Điểm (x₀; y₀).
+(x−a)²+(y−b)²=R²|Phương trình đường tròn|Tâm (a; b), bán kính R.
+uₙ=u₁+(n−1)d|Cấp số cộng|d là công sai.
+uₙ=u₁qⁿ⁻¹|Cấp số nhân|q là công bội.
+∑k=n(n+1)/2|Tổng Gauss|Từ 1 đến 100 bằng 5050.
+log ab=log a+log b|Logarit của tích|a, b dương.
+n!=n(n−1)!|Giai thừa|Quy ước 0! = 1.
+C(n,k)=n!/(k!(n−k)!)|Tổ hợp|Số cách chọn k trong n vật.
+(sin x)′=cos x|Đạo hàm của sin|x đo bằng radian.
+(eˣ)′=eˣ|Đạo hàm của eˣ|Đạo hàm bằng chính nó.
+(uv)′=u′v+uv′|Đạo hàm của tích|u, v là hàm khả đạo hàm.
+(xⁿ)′=nxⁿ⁻¹|Đạo hàm lũy thừa|Công thức dùng nhiều nhất.
+(ln x)′=1/x|Đạo hàm của ln|Với x dương.
+∫u dv=uv−∫v du|Tích phân từng phần|Đảo ngược quy tắc đạo hàm của tích.
+sin x/x→1|Giới hạn cơ bản|Khi x tiến tới 0.
+∫2x dx=x²+C|Nguyên hàm|C là hằng số bất kỳ.
+∫ₐᵇf=F(b)−F(a)|Newton–Leibniz|F là nguyên hàm của f.
+i²=−1|Đơn vị ảo|Mở ra tập số phức.
+P(A|B)=P(B|A)P(A)/P(B)|Định lý Bayes|Cập nhật xác suất khi có thông tin mới.
+φ=(1+√5)/2|Tỉ lệ vàng|Liên quan dãy Fibonacci.
+V−E+F=2|Euler cho đa diện|Đỉnh, cạnh, mặt của đa diện lồi.
+eⁱˣ=cos x+i sin x|Công thức Euler|Nối hàm mũ với lượng giác.
+eˣ=∑xⁿ/n!|Chuỗi Taylor|n chạy từ 0 đến vô hạn.
+∑1/n²=π²/6|Bài toán Basel|Euler giải được.
+det(A−λI)=0|Trị riêng|Phương trình đặc trưng của ma trận A.
+∫e^(−x²)dx=√π|Tích phân Gauss|Lấy trên toàn trục số.
+y′=ky⇒y=Ceᵏˣ|Phương trình vi phân|Mô tả tăng trưởng và phân rã.
+f̂(ξ)=∫f(x)e^(−2πixξ)dx|Biến đổi Fourier|Tách tín hiệu thành các tần số.
+∮f(z)dz=0|Định lý Cauchy|f giải tích trong miền đơn liên.
+∫_∂Ω ω=∫_Ω dω|Định lý Stokes|Khái quát của Newton–Leibniz.
+ζ(s)=∑1/nˢ|Hàm zeta Riemann|Gắn với giả thuyết Riemann chưa có lời giải.`.split('\n').map(l=>{const q=l.split('|'),d=q.pop(),n=q.pop();return[q.join('|'),n,d]});
+const c=document.getElementById('c'),x=c.getContext('2d'),R=Math.random,col=['#8ee59b','#5fd08a','#b9f2a1','#43c59e'];
+let W,H,a=0,v=.004,drag=null,moved=0,msg='',hits=[];
+const P=[];
+for(let i=0;i<150;i++){const t=(i+.5)/150,tier=(t*5)%1;P.push({y:t,r:(.12+.88*t)*(.7+.3*tier),a:i*2.39996,f:F[Math.floor(i*F.length/150)],c:col[i%4]})}
+for(let i=0;i<170;i++){const t=i/170;P.push({y:t,r:(.14+.9*t),a:t*38,d:['#ffd866','#ff6b6b','#7cc7ff','#ff9de2'][i%4],s:R()*7})}
+const snow=Array.from({length:70},(_,i)=>({x:R(),y:R(),s:.0006+R()*.0014,t:'+−×÷π∑√∞'[i%8]}));
+function size(){const k=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0)}
+addEventListener('resize',size);size();
+const cache={};
+function sprite(key,w,h,paint){if(!cache[key]){const e=document.createElement('canvas');e.width=w;e.height=h;paint(e.getContext('2d'));cache[key]=e}return cache[key]}
+function text(t,col){const font='32px Cambria,Georgia,serif';x.font=font;const w=Math.ceil(x.measureText(t).width)+8;return sprite(t+col,w*2,96,g=>{g.scale(2,2);g.font=font;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,24)})}
+function glow(col){return sprite('glow'+col,64,64,g=>{g.shadowColor=col;g.shadowBlur=20;g.fillStyle=col;g.beginPath();g.arc(32,32,10,0,7);g.fill()})}
+let ta=0,last=0;
+function draw(T){const dt=Math.min(50,T-last||16);last=T;
+x.clearRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+x.fillStyle='#fff';x.globalAlpha=.35;x.font='15px serif';
+for(const s of snow){s.y=(s.y+s.s)%1;x.fillText(s.t,s.x*W+Math.sin(T/900+s.y*9)*8,s.y*H)}
+if(drag===null){ta+=v*dt;v+=(.00024-v)*(1-Math.exp(-dt/900))}else v*=Math.exp(-dt/100);
+a+=(ta-a)*(1-Math.exp(-dt/90));
+const h=H*.66,top=H*.16,w=Math.min(W*.4,h*.45),list=P.map(p=>{const g=p.a+a,z=Math.cos(g),k=1+z*.18;return{p,z,k,X:W/2+Math.sin(g)*p.r*w*k,Y:top+p.y*h+z*p.r*14}}).sort((m,n)=>m.z-n.z);
+hits=[];
+for(const{p,z,k,X,Y}of list){x.globalAlpha=.25+.75*(z+1)/2;
+if(p.f){const fs=Math.max(9,Math.min(15,W/42))*k;const im=text(p.f[0],p.c),q=fs/32,iw=im.width/2*q,ih=48*q;x.drawImage(im,X-iw/2,Y-ih/2,iw,ih);hits.push({X,Y,w:iw/2,f:p.f})}
+else{const r=(2+Math.sin(T/300+p.s))*k*3.2;x.drawImage(glow(p.d),X-r,Y-r,r*2,r*2)}}
+x.globalAlpha=1;x.fillStyle='#ffd866';x.shadowColor='#ffd866';x.shadowBlur=30;x.beginPath();
+for(let i=0;i<10;i++){const r=i%2?10:24,g=i*Math.PI/5;x.lineTo(W/2+Math.sin(g)*r,top-30-Math.cos(g)*r)}x.fill();x.shadowBlur=0;
+
+x.fillStyle='#fff';x.font='bold '+Math.min(32,W/13)+'px Georgia,serif';x.fillText('Merry Christmath',W/2,H*.055);
+x.font=Math.min(17,W/24)+'px Georgia,serif';x.fillText(msg,W/2,H-18,W-16);
+requestAnimationFrame(draw)}
+c.onpointerdown=e=>{drag=e.clientX;moved=0;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag===null)return;const d=e.clientX-drag;drag=e.clientX;ta+=d*.008;v=v*.6+d*.008/16*.4;moved+=Math.abs(d)};
+c.onpointerup=e=>{drag=null;if(moved>6||!document.getElementById('quiz').hidden)return;const b=c.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;
+const q=[...hits].reverse().find(t=>Math.abs(t.X-X)<t.w&&Math.abs(t.Y-Y)<10);if(q){const[f,n,d]=q.f;m.children[0].textContent=f;m.children[1].textContent=n;m.children[2].textContent=d;m.hidden=false}else m.hidden=true};
+const m=document.getElementById('m');m.querySelector('button').onclick=()=>m.hidden=true;
+c.onpointercancel=()=>drag=null;
+const song='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ');
+const hz={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99},btn=document.getElementById('nhac');let ac=null,timer;
+function play(){let t=ac.currentTime+.1;for(const n of song){const d=+n.slice(1)*.27,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz[n[0]];g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d*.95);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}timer=setTimeout(play,(t-ac.currentTime+.4)*1000)}
+btn.onclick=()=>{if(ac){clearTimeout(timer);ac.close();ac=null;btn.textContent='♪ Bật nhạc'}else{ac=new(window.AudioContext||window.webkitAudioContext)();play();btn.textContent='♪ Tắt nhạc'}};
+requestAnimationFrame(draw);
+</script>
+<style>
+#gifts{position:fixed;left:0;right:0;top:calc(82% + 16px);display:flex;justify-content:center;gap:6px}
+#gifts button{width:50px;border:0;background:none;color:#fff;font:12px Georgia,serif;cursor:pointer;padding:0}
+#gifts span{display:block;font-size:30px}
+#quiz{position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:420px;max-height:90%;overflow:auto;margin:auto;padding:16px;background:#10343f;color:#e8f4ee;border:1px solid #d9b65c;border-radius:12px;font:17px/1.5 Georgia,serif;text-align:center;z-index:3}
+#quiz[hidden]{display:none}
+#quiz button{display:block;width:100%;margin:6px 0;padding:8px;font:inherit;color:inherit;background:#17475a;border:1px solid #4d8a8f;border-radius:8px;cursor:pointer}
+#quiz button.ok{background:#2e7d4f}#quiz button.no{background:#a23b3b}
+</style>
+<div id="gifts"></div>
+<div id="quiz" hidden><b></b><p></p><div></div><p aria-live="polite"></p><button>Câu khác</button><button>Đóng</button></div>
+<script>
+(()=>{
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[r(0,a.length-1)],T=()=>pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25]]);
+const G=[
+[()=>{const a=r(1,9),b=r(1,9);return[`${a} + ${b} = ?`,a+b]},()=>{const a=r(5,18),b=r(1,a);return[`${a} − ${b} = ?`,a-b]},()=>{const a=r(1,98);return[`Số liền sau của ${a} là?`,a+1]}],
+[()=>{const a=r(11,79),b=r(11,19);return[`${a} + ${b} = ?`,a+b]},()=>{const a=r(40,99),b=r(11,39);return[`${a} − ${b} = ?`,a-b]},()=>{const a=pick([2,5]),b=r(1,10);return[`${a} × ${b} = ?`,a*b]}],
+[()=>{const a=r(3,9),b=r(3,9);return[`${a} × ${b} = ?`,a*b]},()=>{const a=r(3,9),b=r(3,9);return[`${a*b} : ${a} = ?`,b]},()=>{const a=r(5,30),b=r(2,a);return[`Chu vi hình chữ nhật ${a} cm × ${b} cm (cm)?`,2*(a+b)]}],
+[()=>{const a=r(6,30),b=r(3,20);return[`Diện tích hình chữ nhật ${a} m × ${b} m (m²)?`,a*b]},()=>{const m=r(10,50),d=r(1,8);return[`Trung bình cộng của ${m-d}, ${m}, ${m+d}?`,m]},()=>{const a=r(12,99),b=r(3,9);return[`${a} × ${b} = ?`,a*b]}],
+[()=>{const p=pick([10,20,25,50,75]),n=r(2,12)*100;return[`${p}% của ${n} là?`,p*n/100]},()=>{const a=r(2,15)*2,h=r(3,20);return[`Tam giác đáy ${a}, cao ${h}. Diện tích?`,a*h/2]},()=>{const v=r(3,8)*10,t=r(2,6);return[`Đi ${v} km/h trong ${t} giờ được bao nhiêu km?`,v*t]}],
+[()=>{const a=r(10,30),b=r(1,9);return[`(−${a}) + ${b} = ?`,b-a]},()=>{const a=r(2,6),n=r(2,4);return[`${a} mũ ${n} = ?`,a**n]},()=>{const k=r(2,12),p=pick([[2,3],[3,4],[4,5],[5,7]]);return[`ƯCLN(${k*p[0]}, ${k*p[1]}) = ?`,k]}],
+[()=>{const x=r(-9,20),a=r(10,30);return[`x + ${a} = ${x+a}. x = ?`,x]},()=>{const a=r(30,80),b=r(30,80);return[`Tam giác có hai góc ${a}° và ${b}°. Góc còn lại (độ)?`,180-a-b]},()=>{const a=r(2,9),k=r(2,9);return[`x/${a} = ${k}. x = ?`,a*k]}],
+[()=>{const a=r(2,9),x=r(-8,12),b=r(1,20);return[`${a}x + ${b} = ${a*x+b}. x = ?`,x]},()=>{const t=T();return[`Tam giác vuông, hai cạnh góc vuông ${t[0]} và ${t[1]}. Cạnh huyền?`,t[2]]},()=>{const a=r(2,15);return[`Hệ số của x trong (x + ${a})² là?`,2*a]}],
+[()=>{const p=r(1,9),q=p+r(1,6);return[`Nghiệm lớn của x² − ${p+q}x + ${p*q} = 0?`,q]},()=>{const a=r(4,25);return[`√${a*a} = ?`,a]},()=>{const a=r(2,9),b=r(1,9),x=r(2,9);return[`y = ${a}x − ${b}. Khi x = ${x} thì y = ?`,a*x-b]}],
+[()=>{const t=T();return[`Độ dài vectơ (${t[0]}; ${t[1]})?`,t[2]]},()=>{const h=r(1,9),c=r(1,9);return[`Hoành độ đỉnh của y = x² − ${2*h}x + ${c}?`,h]},()=>{const a=r(1,9),b=r(1,9),c=r(1,9),d=r(1,9);return[`(${a}; ${b}) · (${c}; ${d}) = ?`,a*c+b*d]}],
+[()=>{const u=r(1,9),d=r(2,7),n=r(5,20);return[`Cấp số cộng u₁ = ${u}, d = ${d}. u${String(n).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c])} = ?`,u+(n-1)*d]},()=>{const a=r(2,9),x=r(1,9);return[`f(x) = ${a}x². f′(${x}) = ?`,2*a*x]},()=>{const n=r(4,20);return[`Số cách chọn 2 trong ${n} người?`,n*(n-1)/2]}],
+[()=>{const a=r(2,15);return[`∫ từ 0 đến ${a} của 2x dx = ?`,a*a]},()=>{const n=r(2,12);return[`log₂ ${2**n} = ?`,n]},()=>{const t=T();return[`Môđun của số phức ${t[0]} + ${t[1]}i?`,t[2]]},()=>{const x=r(1,7);return[`f(x) = x³. f′(${x}) = ?`,3*x*x]},
+()=>{const a=r(2,7),b=a+r(1,6);return[`Tổng bình phương các nghiệm của x² − ${a+b}x + ${a*b} = 0?`,a*a+b*b]},
+()=>{const n=r(5,15);return[`Số tam giác tạo từ ${n} điểm, không có 3 điểm thẳng hàng?`,n*(n-1)*(n-2)/6]},
+()=>{const a=r(2,9),n=r(4,8);return[`Cấp số nhân u₁ = ${a}, q = 2. Tổng ${n} số hạng đầu?`,a*(2**n-1)]},
+()=>{const a=r(2,9);return[`Tích phân từ 0 đến ${a} của (3x² + 2x) dx?`,a**3+a*a]},
+()=>{const h=r(2,9),c=r(1,20);return[`Giá trị lớn nhất của y = −x² + ${2*h}x + ${c}?`,h*h+c]},
+()=>{const a=r(1,6);return[`Giá trị cực tiểu của y = x³ − ${3*a*a}x?`,-2*a**3]},
+()=>{const a=r(1,4),b=a+r(1,4);return[`Tổng các nghiệm của 4ˣ − ${2**a+2**b}·2ˣ + ${2**(a+b)} = 0?`,a+b]},
+()=>{const n=r(4,9);return[`Từ ${n} chữ số khác 0, lập được bao nhiêu số có 3 chữ số khác nhau?`,n*(n-1)*(n-2)]},
+()=>{const t=pick([[1,2,2,3],[2,3,6,7],[1,4,8,9],[4,4,7,9],[2,6,9,11]]),k=r(1,4);return[`Khoảng cách từ gốc O đến M(${k*t[0]}; ${k*t[1]}; ${k*t[2]})?`,k*t[3]]}]
+];
+const q=document.getElementById('quiz'),[title,ask,box,fb,next,close]=q.children,seen=new Set;let lv=0,right=0,total=0;
+function show(){let g,item,n=0;do{g=Math.random()<.5?11:r(0,11);item=pick(G[g])()}while(seen.has(item[0])&&++n<30);seen.add(item[0]);
+const[text,ans]=item,opts=new Set([ans]);while(opts.size<4){const w=ans+pick([-10,-3,-2,-1,1,2,3,10]);if(w>=0||g>4)opts.add(w)}
+title.textContent='Hộp quà bí ẩn · '+right+'/'+total;ask.textContent=text;fb.textContent='';box.textContent='';
+[...opts].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{total++;const ok=v===ans;if(ok)right++;b.className=ok?'ok':'no';[...box.children].forEach(c=>{c.disabled=true;if(c.textContent===String(ans))c.className='ok'});fb.textContent=ok?'À cũng khôn':'M ngu vkl học lại đê';title.textContent='Hộp quà bí ẩn · '+right+'/'+total};box.append(b)});q.hidden=false;document.getElementById('m').hidden=true}
+next.onclick=show;close.onclick=()=>q.hidden=true;
+for(let i=0;i<6;i++){const b=document.createElement('button');b.innerHTML='<span>🎁</span>';b.setAttribute('aria-label','Hộp quà bí ẩn');b.onclick=()=>{lv=i;show()};document.getElementById('gifts').append(b)}
+})();
+</script>
+</body>
+</html>
